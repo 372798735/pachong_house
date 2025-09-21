@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title><%= title %></title>
+    
+    <!-- 网站图标 -->
+    <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+    <link rel="shortcut icon" type="image/x-icon" href="/images/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.ico">
+    <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon.ico">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="广州房产查询">
+    <meta name="description" content="广州房产信息查询系统 - 便捷查询房产预售信息">
+    <meta name="keywords" content="广州房产,房产查询,预售信息,房地产">
+    <meta name="author" content="广州房产查询系统">
+    
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <h1><i class="fas fa-building"></i> 广州房产信息查询</h1>
+        </header>
+
+        <!-- 搜索表单 -->
+        <div class="search-section">
+            <form id="searchForm" action="/search" method="POST">
+                <div class="form-group">
+                    <label for="sProjectName">
+                        <i class="fas fa-home"></i> 项目名称
+                    </label>
+                    <input 
+                        type="text" 
+                        id="sProjectName" 
+                        name="sProjectName" 
+                        placeholder="请输入项目名称"
+                        value="<%= searchParams.sProjectName || '' %>"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="sProjectAddress">
+                        <i class="fas fa-map-marker-alt"></i> 项目地址
+                    </label>
+                    <input 
+                        type="text" 
+                        id="sProjectAddress" 
+                        name="sProjectAddress" 
+                        placeholder="请输入项目地址"
+                        value="<%= searchParams.sProjectAddress || '' %>"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="sDeveloper">
+                        <i class="fas fa-user-tie"></i> 开发商
+                    </label>
+                    <input 
+                        type="text" 
+                        id="sDeveloper" 
+                        name="sDeveloper" 
+                        placeholder="请输入开发商名称"
+                        value="<%= searchParams.sDeveloper || '' %>"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="sPresellNo">
+                        <i class="fas fa-certificate"></i> 预售证号
+                    </label>
+                    <input 
+                        type="text" 
+                        id="sPresellNo" 
+                        name="sPresellNo" 
+                        placeholder="请输入预售证号"
+                        value="<%= searchParams.sPresellNo || '' %>"
+                    >
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="pageSize">
+                            <i class="fas fa-list"></i> 每页数量
+                        </label>
+                        <select id="pageSize" name="pageSize">
+                            <option value="5" <%= (searchParams.pageSize == 5) ? 'selected' : '' %>>5条</option>
+                            <option value="10" <%= (!searchParams.pageSize || searchParams.pageSize == 10) ? 'selected' : '' %>>10条</option>
+                            <option value="15" <%= (searchParams.pageSize == 15) ? 'selected' : '' %>>15条</option>
+                            <option value="20" <%= (searchParams.pageSize == 20) ? 'selected' : '' %>>20条</option>
+                            <option value="30" <%= (searchParams.pageSize == 30) ? 'selected' : '' %>>30条</option>
+                            <option value="100" <%= (searchParams.pageSize == 100) ? 'selected' : '' %>>100条</option>
+                            <option value="200" <%= (searchParams.pageSize == 200) ? 'selected' : '' %>>200条</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="search-btn" id="searchBtn">
+                    <i class="fas fa-search"></i> 查询
+                </button>
+            </form>
+        </div>
+
+        <!-- 错误信息 - 轻弹窗显示 -->
+        <% if (error) { %>
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    showMessage('<%= error %>', 'error');
+                });
+            </script>
+        <% } %>
+
+        <!-- 搜索结果 -->
+        <% if (data && data.list && data.list.length > 0) { %>
+            <div class="results-section">
+                <!-- 住宅销售统计 -->
+                <% if (data.statistics) { %>
+                    <div class="sales-statistics">
+                        <div class="statistics-header">
+                            <h3><i class="fas fa-chart-pie"></i> 住宅销售统计</h3>
+                        </div>
+                        <div class="statistics-content">
+                            <div class="stat-item sold">
+                                <div class="stat-number"><%= data.statistics.soldCount || 0 %></div>
+                                <div class="stat-label">已售套数</div>
+                            </div>
+                            <div class="stat-item unsold">
+                                <div class="stat-number"><%= data.statistics.unsoldCount || 0 %></div>
+                                <div class="stat-label">未售套数</div>
+                            </div>
+                            <div class="stat-item total">
+                                <div class="stat-number"><%= (data.statistics.soldCount || 0) + (data.statistics.unsoldCount || 0) %></div>
+                                <div class="stat-label">总套数</div>
+                            </div>
+                        </div>
+                        <div class="statistics-progress">
+                            <% 
+                                const soldCount = data.statistics.soldCount || 0;
+                                const unsoldCount = data.statistics.unsoldCount || 0;
+                                const totalUnits = soldCount + unsoldCount;
+                                const soldPercentage = totalUnits > 0 ? Math.round((soldCount / totalUnits) * 100) : 0;
+                            %>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: <%= soldPercentage %>%"></div>
+                            </div>
+                            <div class="progress-text">
+                                销售率: <strong><%= soldPercentage %>%</strong>
+                                <span class="sales-rate-tooltip" title="销售率 = 已售套数 ÷ 总套数 × 100%">
+                                    <i class="fas fa-question-circle"></i>
+                                </span>
+                            </div>
+                            <div class="progress-description">
+                                <small>已售 <%= soldCount %> 套 / 总计 <%= totalUnits %> 套</small>
+                            </div>
+                        </div>
+                    </div>
+                <% } %>
+
+                <!-- 搜索结果统计 -->
+                <!-- <div class="results-info">
+                    <span class="results-count">
+                        共找到 <strong><%= data.total %></strong> 条记录
+                    </span>
+                    <span class="page-info">
+                        第 <%= data.page %> / <%= data.totalPages %> 页
+                    </span>
+                </div> -->
+
+                <!-- 数据列表 -->
+                <div class="property-list" id="propertyList">
+                    <% data.list.forEach(function(item, index) { %>
+                        <div class="property-card <%= index >= 5 ? 'property-card-hidden' : '' %>" data-index="<%= index %>">
+                            <div class="card-header">
+                                <h3 class="project-name">
+                                    <i class="fas fa-building"></i>
+                                    <%= item.sProjectName || item.projectName || '未知项目' %>
+                                </h3>
+                                <% if (item.sPresellNo || item.presellNo) { %>
+                                    <span class="presell-no">
+                                        <%= item.sPresellNo || item.presellNo %>
+                                    </span>
+                                <% } %>
+                            </div>
+                            
+                            <div class="card-body">
+                                <% if (item.sProjectAddress || item.projectAddress) { %>
+                                    <div class="info-item">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <span><%= item.sProjectAddress || item.projectAddress %></span>
+                                    </div>
+                                <% } %>
+                                
+                                <% if (item.sDeveloper || item.developer) { %>
+                                    <div class="info-item">
+                                        <i class="fas fa-user-tie"></i>
+                                        <span><%= item.sDeveloper || item.developer %></span>
+                                    </div>
+                                <% } %>
+                                
+                                <% if (item.sBuildingName || item.buildingName) { %>
+                                    <div class="info-item">
+                                        <i class="fas fa-building"></i>
+                                        <span>楼栋: <%= item.sBuildingName || item.buildingName %></span>
+                                    </div>
+                                <% } %>
+                                
+                                <% if (item.sArea || item.area) { %>
+                                    <div class="info-item">
+                                        <i class="fas fa-ruler-combined"></i>
+                                        <span>面积: <%= item.sArea || item.area %></span>
+                                    </div>
+                                <% } %>
+                                
+                                <% if (item.sRooms || item.rooms) { %>
+                                    <div class="info-item">
+                                        <i class="fas fa-home"></i>
+                                        <span>户型: <%= item.sRooms || item.rooms %></span>
+                                    </div>
+                                <% } %>
+                                
+                                <% if (item.sUnitPrice || item.unitPrice) { %>
+                                    <div class="info-item price">
+                                        <i class="fas fa-yen-sign"></i>
+                                        <span><%= item.sUnitPrice || item.unitPrice %></span>
+                                    </div>
+                                <% } %>
+                                
+                                <!-- 住宅销售统计信息 -->
+                                <% if (item.soldCount !== undefined || item.unsoldCount !== undefined) { %>
+                                    <div class="info-item sales-summary">
+                                        <i class="fas fa-chart-bar"></i>
+                                        <span class="sales-info">
+                                            <span class="sold-info">已售: <strong><%= item.soldCount || 0 %></strong></span>
+                                            <span class="unsold-info">未售: <strong><%= item.unsoldCount || 0 %></strong></span>
+                                            <span class="total-info">总计: <strong><%= (item.soldCount || 0) + (item.unsoldCount || 0) %></strong></span>
+                                        </span>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }); %>
+                    
+                    <!-- 展开/折叠按钮 -->
+                    <% if (data.list.length > 5) { %>
+                        <div class="expand-toggle-container">
+                            <button class="expand-toggle-btn" id="expandToggleBtn" onclick="togglePropertyList()">
+                                <span class="toggle-text">
+                                    <i class="fas fa-chevron-down"></i>
+                                    展开显示剩余 <%= data.list.length - 5 %> 条数据
+                                </span>
+                                <span class="toggle-text-collapse" style="display: none;">
+                                    <i class="fas fa-chevron-up"></i>
+                                    折叠显示
+                                </span>
+                            </button>
+                        </div>
+                    <% } %>
+                </div>
+
+                <!-- 分页 -->
+                <div class="pagination">
+                    <!-- 上一页按钮 -->
+                    <% if (data.hasPrev || data.page > 1) { %>
+                        <form style="display: inline;" action="/search" method="POST">
+                            <input type="hidden" name="sProjectName" value="<%= searchParams.sProjectName || '' %>">
+                            <input type="hidden" name="sProjectAddress" value="<%= searchParams.sProjectAddress || '' %>">
+                            <input type="hidden" name="sDeveloper" value="<%= searchParams.sDeveloper || '' %>">
+                            <input type="hidden" name="sPresellNo" value="<%= searchParams.sPresellNo || '' %>">
+                            <input type="hidden" name="pageSize" value="<%= searchParams.pageSize || 10 %>">
+                            <input type="hidden" name="page" value="<%= data.page - 1 %>">
+                            <button type="submit" class="page-btn prev-btn">
+                                <i class="fas fa-chevron-left"></i> 上一页
+                            </button>
+                        </form>
+                    <% } else { %>
+                        <button class="page-btn prev-btn" disabled>
+                            <i class="fas fa-chevron-left"></i> 上一页
+                        </button>
+                    <% } %>
+
+                    <!-- 页码按钮 -->
+                    <div class="page-numbers">
+                        <% 
+                            const currentPage = data.page || 1;
+                            let totalPages = data.totalPages || 1;
+                            
+                            // 如果hasNext为true但totalPages小于等于currentPage，调整totalPages
+                            if (data.hasNext && totalPages <= currentPage) {
+                                totalPages = currentPage + 1;
+                            }
+                            
+                            const maxShowPages = 5; // 最多显示5个页码按钮
+                            
+                            let startPage = Math.max(1, currentPage - Math.floor(maxShowPages / 2));
+                            let endPage = Math.min(totalPages, startPage + maxShowPages - 1);
+                            
+                            // 如果结束页不够，调整开始页
+                            if (endPage - startPage + 1 < maxShowPages && totalPages >= maxShowPages) {
+                                startPage = Math.max(1, endPage - maxShowPages + 1);
+                            }
+                            
+                            // 调试信息
+                            console.log('前端分页调试信息:', {
+                                'data.page': data.page,
+                                'data.total': data.total,
+                                'data.totalPages': data.totalPages,
+                                'data.hasNext': data.hasNext,
+                                'data.list.length': data.list ? data.list.length : 0,
+                                'searchParams.pageSize': searchParams.pageSize || 10,
+                                currentPage: currentPage,
+                                originalTotalPages: data.totalPages,
+                                adjustedTotalPages: totalPages,
+                                startPage: startPage,
+                                endPage: endPage
+                            });
+                        %>
+                        
+                        <!-- 第一页 -->
+                        <% if (startPage > 1) { %>
+                            <form style="display: inline;" action="/search" method="POST">
+                                <input type="hidden" name="sProjectName" value="<%= searchParams.sProjectName || '' %>">
+                                <input type="hidden" name="sProjectAddress" value="<%= searchParams.sProjectAddress || '' %>">
+                                <input type="hidden" name="sDeveloper" value="<%= searchParams.sDeveloper || '' %>">
+                                <input type="hidden" name="sPresellNo" value="<%= searchParams.sPresellNo || '' %>">
+                                <input type="hidden" name="pageSize" value="<%= searchParams.pageSize || 10 %>">
+                                <input type="hidden" name="page" value="1">
+                                <button type="submit" class="page-btn page-number">1</button>
+                            </form>
+                            <% if (startPage > 2) { %>
+                                <span class="page-ellipsis">...</span>
+                            <% } %>
+                        <% } %>
+                        
+                        <!-- 页码范围 -->
+                        <% for (let i = startPage; i <= endPage; i++) { %>
+                            <% if (i === currentPage) { %>
+                                <span class="page-current"><%= i %></span>
+                            <% } else { %>
+                                <form style="display: inline;" action="/search" method="POST">
+                                    <input type="hidden" name="sProjectName" value="<%= searchParams.sProjectName || '' %>">
+                                    <input type="hidden" name="sProjectAddress" value="<%= searchParams.sProjectAddress || '' %>">
+                                    <input type="hidden" name="sDeveloper" value="<%= searchParams.sDeveloper || '' %>">
+                                    <input type="hidden" name="sPresellNo" value="<%= searchParams.sPresellNo || '' %>">
+                                    <input type="hidden" name="pageSize" value="<%= searchParams.pageSize || 10 %>">
+                                    <input type="hidden" name="page" value="<%= i %>">
+                                    <button type="submit" class="page-btn page-number"><%= i %></button>
+                                </form>
+                            <% } %>
+                        <% } %>
+                        
+                        <!-- 最后一页 -->
+                        <% if (endPage < totalPages) { %>
+                            <% if (endPage < totalPages - 1) { %>
+                                <span class="page-ellipsis">...</span>
+                            <% } %>
+                            <form style="display: inline;" action="/search" method="POST">
+                                <input type="hidden" name="sProjectName" value="<%= searchParams.sProjectName || '' %>">
+                                <input type="hidden" name="sProjectAddress" value="<%= searchParams.sProjectAddress || '' %>">
+                                <input type="hidden" name="sDeveloper" value="<%= searchParams.sDeveloper || '' %>">
+                                <input type="hidden" name="sPresellNo" value="<%= searchParams.sPresellNo || '' %>">
+                                <input type="hidden" name="pageSize" value="<%= searchParams.pageSize || 10 %>">
+                                <input type="hidden" name="page" value="<%= totalPages %>">
+                                <button type="submit" class="page-btn page-number"><%= totalPages %></button>
+                            </form>
+                        <% } %>
+                    </div>
+
+                    <!-- 下一页按钮 -->
+                    <% if (data.hasNext) { %>
+                        <form style="display: inline;" action="/search" method="POST">
+                            <input type="hidden" name="sProjectName" value="<%= searchParams.sProjectName || '' %>">
+                            <input type="hidden" name="sProjectAddress" value="<%= searchParams.sProjectAddress || '' %>">
+                            <input type="hidden" name="sDeveloper" value="<%= searchParams.sDeveloper || '' %>">
+                            <input type="hidden" name="sPresellNo" value="<%= searchParams.sPresellNo || '' %>">
+                            <input type="hidden" name="pageSize" value="<%= searchParams.pageSize || 10 %>">
+                            <input type="hidden" name="page" value="<%= data.page + 1 %>">
+                            <button type="submit" class="page-btn next-btn">
+                                下一页 <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </form>
+                    <% } else { %>
+                        <button class="page-btn next-btn" disabled>
+                            下一页 <i class="fas fa-chevron-right"></i>
+                        </button>
+                    <% } %>
+                </div>
+
+                <!-- 分页信息 -->
+                <div class="pagination-info">
+                    <span>第 <%= data.page %> 页，共 <%= totalPages %> 页</span>
+                    <span>每页显示 <%= searchParams.pageSize || 10 %> 条，共 <%= data.total || 0 %> 条记录</span>
+                    <% if (data.isBatchMode) { %>
+                        <!-- <span class="batch-mode-tip">
+                            <i class="fas fa-info-circle"></i>
+                            大数据量查询：已自动优化为批量加载模式
+                        </span> -->
+                    <% } %>
+                </div>
+            </div>
+        <% } else if (data && data.list) { %>
+            <div class="no-results">
+                <i class="fas fa-search"></i>
+                <p>未找到符合条件的房产信息</p>
+                <p>请尝试调整搜索条件</p>
+            </div>
+        <% } %>
+
+        <!-- 使用说明 -->
+        <div class="help-section">
+            <h3><i class="fas fa-question-circle"></i> 使用说明</h3>
+            <ul>
+                <li>可以单独或组合使用各个搜索条件</li>
+                <li>项目名称支持模糊搜索</li>
+                <li>留空表示不限制该条件</li>
+                <li>数据来源于广州市住房城乡建设局官网</li>
+            </ul>
+        </div>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>&copy; 2024 广州房产信息查询系统</p>
+        </footer>
+    </div>
+
+    <!-- 回到顶部悬浮按钮 -->
+    <div class="back-to-top" id="backToTop" onclick="scrollToTop()">
+        <i class="fas fa-chevron-up"></i>
+    </div>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>
