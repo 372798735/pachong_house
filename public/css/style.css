@@ -608,61 +608,7 @@ body {
     margin-right: 6px;
 }
 
-/* 展开/折叠按钮 */
-.expand-toggle-container {
-    text-align: center;
-    padding: 20px;
-    border-top: 1px solid #f0f0f0;
-    background: linear-gradient(135deg, #f8f9ff 0%, #e8f2ff 100%);
-}
-
-.expand-toggle-btn {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border: none;
-    padding: 12px 24px;
-    border-radius: 25px;
-    cursor: pointer;
-    font-size: 0.95rem;
-    font-weight: 600;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
-    position: relative;
-    overflow: hidden;
-}
-
-.expand-toggle-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
-}
-
-.expand-toggle-btn:active {
-    transform: translateY(0);
-}
-
-.expand-toggle-btn::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-    transition: left 0.5s;
-}
-
-.expand-toggle-btn:hover::before {
-    left: 100%;
-}
-
-.expand-toggle-btn i {
-    margin-right: 8px;
-    transition: transform 0.3s ease;
-}
-
-.expand-toggle-btn.collapsed i {
-    transform: rotate(180deg);
-}
+/* 展开/折叠按钮 - 已移动到下方统一样式 */
 
 /* 回到顶部悬浮按钮 */
 .back-to-top {
@@ -1086,6 +1032,59 @@ body {
     }
 }
 
+/* 列表展开/折叠功能样式 - 简化版 */
+.property-card-hidden {
+    display: none !important;
+}
+
+.property-card-show {
+    display: block !important;
+}
+
+/* 展开/折叠按钮容器 */
+.expand-toggle-container {
+    text-align: center;
+    margin: 20px 0;
+    padding: 0 15px;
+}
+
+.expand-toggle-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 200px;
+    justify-content: center;
+}
+
+.expand-toggle-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.expand-toggle-btn:active {
+    transform: translateY(0);
+}
+
+.expand-toggle-btn i {
+    transition: transform 0.3s ease;
+}
+
+.toggle-text, .toggle-text-collapse {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
 /* 移动端轻弹窗优化 */
 @media (max-width: 768px) {
     .message-toast {
@@ -1103,5 +1102,11 @@ body {
     
     .message-close i {
         font-size: 11px;
+    }
+    
+    .expand-toggle-btn {
+        padding: 10px 20px;
+        font-size: 13px;
+        min-width: 180px;
     }
 }

@@ -250,7 +250,7 @@ document.addEventListener("DOMContentLoaded", function () {
   window.togglePropertyList = function () {
     console.log("togglePropertyList 被调用");
 
-    const hiddenCards = document.querySelectorAll(".property-card-hidden");
+    const allCards = document.querySelectorAll(".property-card");
     const toggleBtn = document.getElementById("expandToggleBtn");
 
     if (!toggleBtn) {
@@ -258,71 +258,48 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
 
-    const expandText = toggleBtn.querySelector(".toggle-text");
-    const collapseText = toggleBtn.querySelector(".toggle-text-collapse");
-    const chevronIcon = toggleBtn.querySelector("i");
-
     const isExpanded = toggleBtn.classList.contains("expanded");
-
     console.log("当前状态:", isExpanded ? "已展开" : "已折叠");
-    console.log("隐藏的卡片数量:", hiddenCards.length);
+    console.log("总卡片数量:", allCards.length);
 
     if (!isExpanded) {
-      // 展开
+      // 展开 - 显示所有卡片
       console.log("开始展开...");
-      hiddenCards.forEach((card, index) => {
-        setTimeout(() => {
-          card.style.display = "block";
-          card.classList.add("property-card-show");
-          card.classList.remove("property-card-hidden");
-        }, index * 50); // 逐个展开动画
-      });
+
+      // 显示所有隐藏的卡片（索引5及以后）
+      for (let i = 5; i < allCards.length; i++) {
+        const card = allCards[i];
+        card.style.display = "block";
+        card.classList.remove("property-card-hidden");
+      }
 
       // 更新按钮状态
       toggleBtn.classList.add("expanded");
-      if (expandText) expandText.style.display = "none";
-      if (collapseText) collapseText.style.display = "inline";
-      if (chevronIcon) chevronIcon.style.transform = "rotate(180deg)";
-
-      // 滚动到按钮位置
-      setTimeout(() => {
-        toggleBtn.scrollIntoView({
-          behavior: "smooth",
-          block: "center",
-        });
-      }, hiddenCards.length * 50);
+      toggleBtn.innerHTML = `
+        <span class="toggle-text-collapse">
+          <i class="fas fa-chevron-up"></i>
+          折叠显示
+        </span>
+      `;
     } else {
-      // 折叠
+      // 折叠 - 隐藏第6个及以后的卡片
       console.log("开始折叠...");
-      const allCards = document.querySelectorAll(".property-card");
-      const cardsToHide = Array.from(allCards).slice(5);
 
-      cardsToHide.reverse().forEach((card, index) => {
-        setTimeout(() => {
-          card.classList.add("property-card-hidden");
-          card.classList.remove("property-card-show");
-          setTimeout(() => {
-            card.style.display = "none";
-          }, 300); // 等待动画完成后隐藏
-        }, index * 30); // 逐个折叠动画
-      });
+      // 隐藏第6个及以后的卡片
+      for (let i = 5; i < allCards.length; i++) {
+        const card = allCards[i];
+        card.style.display = "none";
+        card.classList.add("property-card-hidden");
+      }
 
       // 更新按钮状态
       toggleBtn.classList.remove("expanded");
-      if (expandText) expandText.style.display = "inline";
-      if (collapseText) collapseText.style.display = "none";
-      if (chevronIcon) chevronIcon.style.transform = "rotate(0deg)";
-
-      // 滚动到第5个卡片位置
-      setTimeout(() => {
-        const fifthCard = document.querySelector(".property-card:nth-child(5)");
-        if (fifthCard) {
-          fifthCard.scrollIntoView({
-            behavior: "smooth",
-            block: "end",
-          });
-        }
-      }, 200);
+      toggleBtn.innerHTML = `
+        <span class="toggle-text">
+          <i class="fas fa-chevron-down"></i>
+          展开显示剩余 ${allCards.length - 5} 条数据
+        </span>
+      `;
     }
   };
 
@@ -330,29 +307,23 @@ document.addEventListener("DOMContentLoaded", function () {
   const initExpandButton = function () {
     const allCards = document.querySelectorAll(".property-card");
     const toggleContainer = document.querySelector(".expand-toggle-container");
-    const toggleBtn = document.getElementById("expandToggleBtn");
 
     console.log("初始化展开按钮, 卡片总数:", allCards.length);
 
-    if (allCards.length <= 5 && toggleContainer) {
-      toggleContainer.style.display = "none";
+    // 如果卡片数量少于等于5个，隐藏展开按钮
+    if (allCards.length <= 5) {
+      if (toggleContainer) {
+        toggleContainer.style.display = "none";
+      }
+      return;
     }
 
-    // 为展开按钮添加键盘支持
-    if (toggleBtn) {
-      toggleBtn.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          window.togglePropertyList();
-        }
-      });
-
-      // 添加点击事件作为备用
-      toggleBtn.addEventListener("click", function (e) {
-        e.preventDefault();
-        window.togglePropertyList();
-      });
+    // 确保展开按钮可见
+    if (toggleContainer) {
+      toggleContainer.style.display = "block";
     }
+
+    console.log("展开按钮初始化完成");
   };
 
   // 延迟初始化，确保DOM完全加载
